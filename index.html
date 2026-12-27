@@ -82,7 +82,7 @@ footer{text-align:center;padding:24px;color:#666}
 <section id="book">
 <h2>Book a trial</h2>
 <div class="card">
-<label>Parent name</label><input id="parent" placeholder="Your name">
+<label>Parent name</label><input id="parentName" placeholder="Your name">
 <label>Student level</label>
 <select id="level"><option>Junior Secondary</option><option>Senior Secondary</option><option>Form 4</option><option>Lower Secondary</option><option>IGCSE</option><option>A Level</option><option>Other / Waitlist</option></select>
 <label>Subject</label>
@@ -98,7 +98,7 @@ footer{text-align:center;padding:24px;color:#666}
 <footer>TutorBridge Pilot | Curated tutors only</footer>
 <script>
 function book(){
-const msg=`Hello TutorBridge, I am ${parent.value}. I want to book a trial.%0AStudent level: ${level.value}%0ASubject: ${subject.value}%0AProgramme: ${programme.value}%0APreferred time: ${time.value}`;
+const msg=`Hello TutorBridge, I am ${document.getElementById('parentName').value}. I want to book a trial.%0AStudent level: ${level.value}%0ASubject: ${subject.value}%0AProgramme: ${programme.value}%0APreferred time: ${time.value}`;
 window.open(`https://wa.me/254118088255?text=${msg}`,'_blank');
 }
 </script>
