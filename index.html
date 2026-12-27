@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TutorBridge | Curated Tutors, Real Progress</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;color:#17202a;background:#f7f9fc}
+header{background:#0b3d66;color:white;padding:56px 20px;text-align:center}
+h1{font-size:42px;margin:0 0 12px}
+.btn{display:inline-block;background:#f4b400;color:#111;padding:14px 22px;border-radius:8px;text-decoration:none;font-weight:bold}
+section{max-width:1000px;margin:auto;padding:36px 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:white;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.price{font-size:26px;font-weight:bold;color:#0b3d66}
+input,select,textarea{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{width:100%;padding:14px;border:0;border-radius:8px;background:#0b3d66;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+footer{text-align:center;padding:24px;color:#666}
+</style>
+</head>
+<body>
+<header>
+<h1>TutorBridge</h1>
+<p>Curated Biology, Chemistry, Mathematics and Physics tutors.<br>Watch the tutor teach before you pay for a package.</p>
+<a class="btn" href="#book">Book a Discounted Trial</a>
+</header>
+
+<section>
+<h2>How it works</h2>
+<div class="grid">
+<div class="card"><h3>1. Watch the clip</h3><p>Every tutor is vetted on qualifications and a scored demo lesson. Parents see a teaching clip first.</p></div>
+<div class="card"><h3>2. Discounted trial</h3><p>50% off your first 1-on-1 hour. Credited back if you book 4+ sessions within 48 hours.</p></div>
+<div class="card"><h3>3. Weekly reports</h3><p>Weekly mini-report, plus a fuller progress report every 4 sessions.</p></div>
+</div>
+</section>
+
+<section>
+<h2>Programmes</h2>
+<div class="grid">
+<div class="card"><h3>Group Classes</h3><p>Junior Secondary, Senior Secondary, Form 4<br>Bio, Chem, Math. Max 15 students.</p><p class="price">KES 100 / session</p></div>
+<div class="card"><h3>Specialised 1-on-1</h3><p>Personalised support sessions, priced by tutor quality tier.</p><p class="price">From KES 300 / hour</p></div>
+<div class="card"><h3>Premium 1-on-1</h3><p>Lower Secondary, IGCSE, A Level<br>Chemistry and Physics specialists.</p><p class="price">KES 1,000 to 2,000 / hour</p></div>
+</div>
+<p>Other subjects: join the waitlist in the form below.</p>
+</section>
+
+<section id="book">
+<h2>Book a trial</h2>
+<div class="card">
+<label>Parent name</label><input id="parent" placeholder="Your name">
+<label>Student level</label>
+<select id="level"><option>Junior Secondary</option><option>Senior Secondary</option><option>Form 4</option><option>Lower Secondary</option><option>IGCSE</option><option>A Level</option><option>Other / Waitlist</option></select>
+<label>Subject</label>
+<select id="subject"><option>Biology</option><option>Chemistry</option><option>Mathematics</option><option>Physics</option><option>Other / Waitlist</option></select>
+<label>Programme</label>
+<select id="programme"><option>Group class</option><option>Specialised 1-on-1 trial</option><option>Premium 1-on-1 trial</option></select>
+<label>Preferred day and time</label><input id="time" placeholder="e.g. Saturday 10am">
+<button onclick="book()">Send Booking on WhatsApp</button>
+<p>12-hour cancellation rule applies. Group no-show receives recording if available.</p>
+</div>
+</section>
+
+<footer>TutorBridge Pilot | Curated tutors only</footer>
+<script>
+function book(){
+const msg=`Hello TutorBridge, I am ${parent.value}. I want to book a trial.%0AStudent level: ${level.value}%0ASubject: ${subject.value}%0AProgramme: ${programme.value}%0APreferred time: ${time.value}`;
+window.open(`https://wa.me/254XXXXXXXXX?text=${msg}`,'_blank');
+}
+</script>
+</body>
+</html>
