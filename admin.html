@@ -10,21 +10,23 @@ body{font-family:Arial,sans-serif;margin:0;background:#fdfbf5;color:#14213d}
 header{background:#0b2a52;color:#fff;padding:20px 22px;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:22px;font-weight:bold}.logo span{color:#f57c00}
 main{max-width:1050px;margin:auto;padding:24px 20px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px}
 .stat{background:#fff;border:1px solid #e8e2d4;border-radius:14px;padding:18px}
-.stat b{display:block;font-size:30px;color:#0b2a52}
-.card{background:#fff;border:1px solid #e8e2d4;border-radius:16px;padding:22px;margin-bottom:20px}
+.stat b{display:block;font-size:28px;color:#0b2a52}
+.card{background:#fff;border:1px solid #e8e2d4;border-radius:16px;padding:22px;margin-bottom:20px;overflow-x:auto}
 h2{color:#0b2a52;margin-top:0}
 input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #d8dee8;border-radius:9px;font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .btn{background:#f57c00;color:#fff;border:0;padding:13px 22px;border-radius:10px;font-weight:bold;cursor:pointer}
-table{width:100%;border-collapse:collapse;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #eee}
 th{color:#0b2a52}
-.badge{padding:3px 10px;border-radius:999px;font-weight:bold;font-size:12px}
+.badge{padding:3px 10px;border-radius:999px;font-weight:bold;font-size:12px;white-space:nowrap}
 .pending{background:#fff0dd;color:#c25e00}
-.approved{background:#e2f4e8;color:#14804a}
-.small{padding:6px 12px;font-size:13px}
+.approved,.paid,.done{background:#e2f4e8;color:#14804a}
+.unpaid{background:#fde3e3;color:#b3261e}
+.scheduled{background:#eaf1fd;color:#0b2a52}
+.small{padding:6px 12px;font-size:13px;margin:2px}
 </style>
 </head>
 <body>
@@ -37,18 +39,42 @@ th{color:#0b2a52}
 <div class="stats">
 <div class="stat"><b id="totalTutors">0</b>Total Tutors</div>
 <div class="stat"><b id="approvedTutors">0</b>Approved Tutors</div>
-<div class="stat"><b id="pendingTutors">0</b>Pending Approval</div>
 <div class="stat"><b id="totalStudents">0</b>Students</div>
+<div class="stat"><b id="totalLessons">0</b>Lessons</div>
+<div class="stat"><b id="revenue">KES 0</b>Collected</div>
+<div class="stat"><b id="outstanding">KES 0</b>Unpaid</div>
+</div>
+
+<div class="card">
+<h2>Schedule a Lesson</h2>
+<div class="grid">
+<select id="lStudent"></select>
+<select id="lTutor"></select>
+<input id="lSubject" placeholder="Subject">
+<input id="lWhen" type="datetime-local">
+<select id="lType"><option>1-on-1 Trial</option><option>1-on-1 Lesson</option><option>Group Class</option></select>
+<input id="lAmount" type="number" placeholder="Amount (KES)">
+<input id="lLink" placeholder="Lesson link (Meet/Zoom)">
+</div>
+<button class="btn" onclick="addLesson()">Schedule Lesson</button>
+</div>
+
+<div class="card">
+<h2>Lessons</h2>
+<table>
+<thead><tr><th>When</th><th>Student</th><th>Tutor</th><th>Subject</th><th>Amount</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="lessonRows"></tbody>
+</table>
 </div>
 
 <div class="card">
 <h2>Add a Tutor</h2>
 <div class="grid">
 <input id="tName" placeholder="Full name">
-<input id="tPhone" placeholder="Phone e.g. 0712345678">
-<input id="tSubjects" placeholder="Subjects e.g. Physics, Maths">
+<input id="tPhone" placeholder="Phone">
+<input id="tSubjects" placeholder="Subjects">
 <select id="tLevel"><option>IGCSE</option><option>A Level</option><option>CBC</option><option>KCSE</option></select>
-<input id="tExperience" placeholder="Experience e.g. 8 years, international school">
+<input id="tExperience" placeholder="Experience">
 <input id="tRate" type="number" placeholder="Rate per hour (KES)">
 </div>
 <button class="btn" onclick="addTutor()">Add Tutor</button>
@@ -84,40 +110,61 @@ th{color:#0b2a52}
 </main>
 
 <script>
-let tutors = JSON.parse(localStorage.getItem("tb_tutors") || "[]");
-let students = JSON.parse(localStorage.getItem("tb_students") || "[]");
+let tutors=JSON.parse(localStorage.getItem("tb_tutors")||"[]");
+let students=JSON.parse(localStorage.getItem("tb_students")||"[]");
+let lessons=JSON.parse(localStorage.getItem("tb_lessons")||"[]");
 
 function save(){
-  localStorage.setItem("tb_tutors", JSON.stringify(tutors));
-  localStorage.setItem("tb_students", JSON.stringify(students));
-  render();
+ localStorage.setItem("tb_tutors",JSON.stringify(tutors));
+ localStorage.setItem("tb_students",JSON.stringify(students));
+ localStorage.setItem("tb_lessons",JSON.stringify(lessons));
+ render();
 }
 function addTutor(){
-  if(!tName.value) return alert("Enter tutor name");
-  tutors.push({name:tName.value,phone:tPhone.value,subjects:tSubjects.value,level:tLevel.value,experience:tExperience.value,rate:tRate.value,status:"Pending"});
-  tName.value=tPhone.value=tSubjects.value=tExperience.value=tRate.value="";
-  save();
+ if(!tName.value)return alert("Enter tutor name");
+ tutors.push({name:tName.value,phone:tPhone.value,subjects:tSubjects.value,level:tLevel.value,experience:tExperience.value,rate:tRate.value,status:"Pending"});
+ tName.value=tPhone.value=tSubjects.value=tExperience.value=tRate.value="";save();
 }
-function approveTutor(i){ tutors[i].status="Approved"; save(); }
+function approveTutor(i){tutors[i].status="Approved";save();}
 function addStudent(){
-  if(!sName.value) return alert("Enter student name");
-  students.push({name:sName.value,parent:sParent.value,phone:sPhone.value,level:sLevel.value,subject:sSubject.value});
-  sName.value=sParent.value=sPhone.value=sSubject.value="";
-  save();
+ if(!sName.value)return alert("Enter student name");
+ students.push({name:sName.value,parent:sParent.value,phone:sPhone.value,level:sLevel.value,subject:sSubject.value});
+ sName.value=sParent.value=sPhone.value=sSubject.value="";save();
 }
+function addLesson(){
+ if(!lStudent.value||!lTutor.value)return alert("Add and approve a tutor, and add a student first");
+ lessons.push({student:lStudent.value,tutor:lTutor.value,subject:lSubject.value,when:lWhen.value,type:lType.value,amount:Number(lAmount.value||0),link:lLink.value,paid:false,done:false});
+ lSubject.value=lAmount.value=lLink.value="";save();
+}
+function togglePaid(i){lessons[i].paid=!lessons[i].paid;save();}
+function toggleDone(i){lessons[i].done=!lessons[i].done;save();}
+
 function render(){
-  totalTutors.textContent = tutors.length;
-  approvedTutors.textContent = tutors.filter(t=>t.status==="Approved").length;
-  pendingTutors.textContent = tutors.filter(t=>t.status==="Pending").length;
-  totalStudents.textContent = students.length;
-  tutorRows.innerHTML = tutors.map((t,i)=>
-    `<tr><td><b>${t.name}</b><br>${t.phone}</td><td>${t.subjects}</td><td>${t.level}</td><td>${t.experience}</td><td>KES ${t.rate}</td>
-    <td><span class="badge ${t.status==="Approved"?"approved":"pending"}">${t.status}</span></td>
-    <td>${t.status==="Pending"?`<button class="btn small" onclick="approveTutor(${i})">Approve</button>`:"✓"}</td></tr>`
-  ).join("");
-  studentRows.innerHTML = students.map(s=>
-    `<tr><td><b>${s.name}</b></td><td>${s.parent}</td><td>${s.phone}</td><td>${s.level}</td><td>${s.subject}</td></tr>`
-  ).join("");
+ totalTutors.textContent=tutors.length;
+ approvedTutors.textContent=tutors.filter(t=>t.status==="Approved").length;
+ totalStudents.textContent=students.length;
+ totalLessons.textContent=lessons.length;
+ revenue.textContent="KES "+lessons.filter(l=>l.paid).reduce((a,l)=>a+l.amount,0).toLocaleString();
+ outstanding.textContent="KES "+lessons.filter(l=>!l.paid).reduce((a,l)=>a+l.amount,0).toLocaleString();
+
+ lStudent.innerHTML=students.map(s=>`<option>${s.name}</option>`).join("")||"<option value=''>No students yet</option>";
+ lTutor.innerHTML=tutors.filter(t=>t.status==="Approved").map(t=>`<option>${t.name}</option>`).join("")||"<option value=''>No approved tutors yet</option>";
+
+ lessonRows.innerHTML=lessons.map((l,i)=>`<tr>
+ <td>${l.when?new Date(l.when).toLocaleString():"-"}</td>
+ <td><b>${l.student}</b></td><td>${l.tutor}</td>
+ <td>${l.subject}<br><small>${l.type}</small></td>
+ <td>KES ${l.amount.toLocaleString()}</td>
+ <td><span class="badge ${l.paid?"paid":"unpaid"}">${l.paid?"Paid":"Unpaid"}</span></td>
+ <td><span class="badge ${l.done?"done":"scheduled"}">${l.done?"Done":"Scheduled"}</span></td>
+ <td><button class="btn small" onclick="togglePaid(${i})">${l.paid?"Unpay":"Mark Paid"}</button>
+ <button class="btn small" onclick="toggleDone(${i})">${l.done?"Undo":"Done"}</button></td></tr>`).join("");
+
+ tutorRows.innerHTML=tutors.map((t,i)=>`<tr><td><b>${t.name}</b><br>${t.phone}</td><td>${t.subjects}</td><td>${t.level}</td><td>${t.experience}</td><td>KES ${t.rate}</td>
+ <td><span class="badge ${t.status==="Approved"?"approved":"pending"}">${t.status}</span></td>
+ <td>${t.status==="Pending"?`<button class="btn small" onclick="approveTutor(${i})">Approve</button>`:"✓"}</td></tr>`).join("");
+
+ studentRows.innerHTML=students.map(s=>`<tr><td><b>${s.name}</b></td><td>${s.parent}</td><td>${s.phone}</td><td>${s.level}</td><td>${s.subject}</td></tr>`).join("");
 }
 render();
 </script>
